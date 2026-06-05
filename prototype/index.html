@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memed Dashboard — Content Sourcing Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #0e0e0e; color: #e0e0e0; display: flex; height: 100vh; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar { width: 220px; min-width: 220px; background: #161616; border-right: 1px solid #2a2a2a; display: flex; flex-direction: column; padding: 24px 0; }
+  .sidebar-logo { font-size: 20px; font-weight: 700; color: #fff; padding: 0 20px 28px; letter-spacing: -0.5px; }
+  .sidebar-logo span { color: #b5f23d; }
+  .sidebar-user { padding: 0 20px 24px; font-size: 12px; color: #666; }
+  .sidebar-user strong { display: block; color: #ccc; font-size: 13px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 13px; color: #888; cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent; }
+  .nav-item:hover { color: #e0e0e0; background: #1e1e1e; }
+  .nav-item.active { color: #fff; border-left-color: #b5f23d; background: #1e1e1e; }
+
+  /* Main */
+  .main { flex: 1; overflow-y: auto; background: #0e0e0e; }
+  .page { display: none; padding: 32px 40px; }
+  .page.active { display: block; }
+
+  /* Topbar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-size: 22px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .search-box { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 8px; padding: 8px 14px; font-size: 13px; color: #aaa; width: 260px; outline: none; }
+
+  /* Dropdown */
+  .dropdown-wrap { position: relative; }
+  .btn-plus { background: #b5f23d; color: #0e0e0e; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .dropdown-menu { position: absolute; right: 0; top: calc(100% + 6px); background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 10px; padding: 6px; min-width: 230px; z-index: 100; box-shadow: 0 8px 32px rgba(0,0,0,0.5); display: none; }
+  .dropdown-menu.open { display: block; }
+  .dropdown-item { padding: 10px 14px; font-size: 13px; color: #ccc; cursor: pointer; border-radius: 7px; display: flex; align-items: center; gap: 8px; }
+  .dropdown-item:hover { background: #2a2a2a; color: #fff; }
+  .dropdown-item.highlight { color: #b5f23d; }
+  .dropdown-item.highlight:hover { background: #1a2a00; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #2a2a2a; margin-bottom: 24px; }
+  .tab { padding: 10px 18px; font-size: 13px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; white-space: nowrap; }
+  .tab:hover { color: #aaa; }
+  .tab.active { color: #fff; border-bottom-color: #b5f23d; }
+
+  /* Campaign Grid */
+  .campaign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .campaign-card { background: #161616; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 0; font-size: 11px; color: #666; }
+  .card-img { width: 100%; height: 140px; background: #1e1e1e; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .card-body { padding: 14px; }
+  .card-name { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .badge-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .badge { padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .badge-active { background: #1a2a00; color: #b5f23d; }
+  .badge-cs { background: #001a2a; color: #4ab8f0; }
+  .badge-reels { background: #1e1e1e; color: #888; }
+  .card-stat { font-size: 12px; color: #555; margin-bottom: 4px; }
+  .card-stat span { color: #aaa; }
+  .progress-bar { height: 3px; background: #2a2a2a; border-radius: 2px; margin: 8px 0 12px; }
+  .progress-fill { height: 100%; background: #b5f23d; border-radius: 2px; }
+  .card-metrics { display: flex; gap: 16px; margin-bottom: 12px; }
+  .metric { font-size: 11px; color: #555; }
+  .metric strong { display: block; font-size: 15px; color: #ccc; font-weight: 600; }
+  .btn-view { width: 100%; padding: 9px; background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 8px; color: #aaa; font-size: 13px; cursor: pointer; text-align: center; }
+  .btn-view:hover { background: #2a2a2a; color: #fff; }
+
+  /* Detail page */
+  .detail-header { margin-bottom: 28px; }
+  .breadcrumb { font-size: 12px; color: #555; margin-bottom: 8px; cursor: pointer; }
+  .breadcrumb:hover { color: #aaa; }
+  .detail-title { font-size: 22px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; }
+
+  /* Overview stats */
+  .overview-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: #161616; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px; transition: all 0.3s; }
+  .stat-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-val { font-size: 26px; font-weight: 700; color: #fff; transition: all 0.3s; }
+  .stat-sub { font-size: 11px; color: #555; margin-top: 3px; transition: all 0.3s; }
+  .stat-val.green { color: #b5f23d; }
+
+  /* Sub-tabs */
+  .subtabs { display: flex; gap: 2px; background: #161616; border: 1px solid #2a2a2a; border-radius: 8px; padding: 3px; margin-bottom: 20px; width: fit-content; }
+  .subtab { padding: 7px 16px; font-size: 12px; color: #666; cursor: pointer; border-radius: 6px; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+  .subtab:hover { color: #aaa; }
+  .subtab.active { background: #2a2a2a; color: #fff; }
+  .subtab-count { border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 700; }
+  .count-pending { background: #b5f23d; color: #000; }
+  .count-selected { background: #4ab8f0; color: #000; }
+  .count-rejected { background: #555; color: #fff; }
+
+  /* Submission cards */
+  .submissions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .submission-card {
+    background: #161616; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .submission-card.fly-out {
+    opacity: 0; transform: scale(0.9) translateY(-10px);
+    pointer-events: none;
+  }
+  .submission-video { width: 100%; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+  .submission-video:hover .play-overlay { opacity: 1; }
+  .play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; border-radius: 0; }
+  .play-btn { width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.2); }
+  .video-emoji { font-size: 48px; }
+  .video-label { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); border-radius: 4px; padding: 2px 7px; font-size: 10px; color: #aaa; }
+  .submission-body { padding: 14px; }
+  .submission-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .creator-handle { font-size: 13px; font-weight: 600; color: #fff; }
+  .submission-time { font-size: 11px; color: #555; }
+  .submission-caption { font-size: 11px; color: #666; margin-bottom: 12px; line-height: 1.5; border-left: 2px solid #2a2a2a; padding-left: 8px; }
+  .submission-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-select { flex: 1; background: #b5f23d; color: #0e0e0e; border: none; border-radius: 7px; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .btn-select:hover { background: #c8ff50; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(181,242,61,0.3); }
+  .btn-reject { flex: 1; background: transparent; color: #e05050; border: 1px solid #3a1a1a; border-radius: 7px; padding: 9px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-reject:hover { background: #1a0808; border-color: #e05050; }
+  .btn-profile { background: transparent; color: #666; border: 1px solid #2a2a2a; border-radius: 7px; padding: 9px 10px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+  .btn-profile:hover { color: #aaa; border-color: #3a3a3a; }
+
+  /* Selected card */
+  .selected-card { background: #161616; border: 1px solid #1a3a1a; border-radius: 12px; overflow: hidden; position: relative; }
+  .selected-ribbon { position: absolute; top: 10px; right: 10px; background: #b5f23d; color: #000; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px; z-index: 2; }
+  .btn-download { width: 100%; background: #0a1a00; border: 1px solid #b5f23d33; border-radius: 7px; color: #b5f23d; padding: 9px; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s; }
+  .btn-download:hover { background: #0e2200; }
+  .bulk-bar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+  .btn-bulk { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 8px; color: #aaa; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-bulk:hover { background: #2a2a2a; color: #fff; }
+
+  /* Rejected card */
+  .rejection-note-box { background: #160808; border: 1px solid #3a1010; border-radius: 7px; padding: 10px; margin-bottom: 10px; }
+  .rejection-note-label { font-size: 10px; color: #e05050; font-weight: 600; margin-bottom: 4px; }
+  .rejection-note-text { font-size: 12px; color: #aa6060; line-height: 1.5; }
+  .resubmit-hint { font-size: 11px; color: #444; font-style: italic; display: flex; align-items: center; gap: 5px; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 60px 20px; color: #444; }
+  .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state-title { font-size: 16px; color: #555; margin-bottom: 6px; }
+  .empty-state-sub { font-size: 13px; color: #3a3a3a; }
+
+  /* Video modal */
+  .video-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 300; display: none; align-items: center; justify-content: center; }
+  .video-modal-overlay.open { display: flex; }
+  .video-modal { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; width: 480px; overflow: hidden; }
+  .video-modal-top { position: relative; }
+  .video-modal-video { width: 100%; height: 340px; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+  .video-modal-close { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .video-modal-body { padding: 16px; }
+  .video-modal-creator { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .video-modal-caption { font-size: 12px; color: #666; line-height: 1.5; margin-bottom: 16px; }
+  .video-modal-actions { display: flex; gap: 8px; }
+
+  /* Reject modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 400; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 14px; padding: 24px; width: 440px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .modal-creator { font-size: 12px; color: #b5f23d; margin-bottom: 16px; }
+  .modal-section-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; font-weight: 600; }
+  .modal textarea { width: 100%; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #e0e0e0; outline: none; resize: none; height: 90px; font-family: inherit; transition: border-color 0.15s; }
+  .modal textarea:focus { border-color: #b5f23d44; }
+  .modal-hint { font-size: 11px; color: #444; margin: 8px 0 20px; display: flex; align-items: flex-start; gap: 5px; line-height: 1.5; }
+  .modal-hint .icon { color: #666; flex-shrink: 0; margin-top: 1px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-cancel { background: transparent; color: #666; border: 1px solid #2a2a2a; border-radius: 8px; padding: 9px 18px; font-size: 13px; cursor: pointer; }
+  .btn-cancel:hover { color: #aaa; border-color: #3a3a3a; }
+  .btn-send-reject { background: #1a0808; color: #e05050; border: 1px solid #3a1010; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-send-reject:hover { background: #250a0a; border-color: #e05050; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); border-radius: 10px; padding: 12px 20px; font-size: 13px; z-index: 500; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.5); white-space: nowrap; transition: opacity 0.3s; }
+  .toast.success { background: #0d1f00; border: 1px solid #b5f23d44; color: #b5f23d; }
+  .toast.error { background: #1f0d00; border: 1px solid #e0505044; color: #e05050; }
+  .toast.info { background: #001a2a; border: 1px solid #4ab8f044; color: #4ab8f0; }
+
+  /* Notification bar */
+  .notif-bar { position: fixed; top: 0; left: 220px; right: 0; background: #0d1f00; border-bottom: 1px solid #b5f23d22; padding: 10px 40px; display: none; align-items: center; justify-content: space-between; font-size: 13px; color: #b5f23d; z-index: 200; }
+  .notif-bar.show { display: flex; }
+  .notif-close { background: none; border: none; color: #b5f23d; cursor: pointer; font-size: 16px; }
+
+  /* Pulse animation on stat */
+  @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(181,242,61,0)} 50%{box-shadow:0 0 0 6px rgba(181,242,61,0.2)} }
+  .stat-pulse { animation: pulse-green 0.6s ease; }
+
+  /* Flow diagram */
+  .flow-diagram { background: #161616; border: 1px solid #2a2a2a; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+  .flow-title { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 20px; }
+  .flow-steps { display: flex; align-items: center; gap: 0; overflow-x: auto; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 100px; }
+  .flow-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid; flex-shrink: 0; transition: all 0.3s; }
+  .flow-circle.pending { background: #1e1e1e; border-color: #3a3a3a; }
+  .flow-circle.active-step { background: #0a1a00; border-color: #b5f23d; box-shadow: 0 0 0 4px rgba(181,242,61,0.15); }
+  .flow-circle.done-green { background: #0a1a00; border-color: #b5f23d; }
+  .flow-circle.done-red { background: #1a0808; border-color: #e05050; }
+  .flow-circle.done-blue { background: #001a2a; border-color: #4ab8f0; }
+  .flow-label { font-size: 10px; color: #555; text-align: center; line-height: 1.3; }
+  .flow-label.active-label { color: #b5f23d; }
+  .flow-arrow { width: 40px; height: 2px; background: #2a2a2a; flex-shrink: 0; position: relative; top: -12px; }
+  .flow-arrow.active-arrow { background: #b5f23d44; }
+  .flow-arrow.green-arrow { background: #b5f23d; }
+  .flow-arrow.red-arrow { background: #e05050; }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .btn-primary { background: #b5f23d; color: #0e0e0e; border: none; border-radius: 8px; padding: 10px 22px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-primary:hover { background: #c8ff50; }
+  .btn-secondary { background: transparent; color: #aaa; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 22px; font-size: 13px; cursor: pointer; }
+  .btn-secondary:hover { border-color: #444; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">solo <span>Dashboard</span></div>
+  <div class="sidebar-user"><strong>Tejaswi ▾</strong>Logged in as admin</div>
+  <nav>
+    <div class="nav-item active" onclick="showPage('home')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      Campaigns
+    </div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><path d="M2 8h12M8 2l6 6-6 6"/></svg> Campaign proposals</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Users</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/></svg> Socials</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><path d="M8 1l2 4h5l-4 3 1.5 5L8 11l-4.5 2L5 8 1 5h5z"/></svg> Brands</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><path d="M4 8h8M4 11h6"/><rect x="2" y="2" width="12" height="12" rx="2"/></svg> Fixed payouts</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><path d="M3 5h10M3 8h7M3 11h5"/></svg> Communication</div>
+    <div class="nav-item"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg> Profile</div>
+  </nav>
+</aside>
+
+<main class="main">
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="page-home">
+  <div class="topbar">
+    <div class="page-title">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#b5f23d" stroke-width="1.8"><rect x="1" y="1" width="8" height="8" rx="2"/><rect x="13" y="1" width="8" height="8" rx="2"/><rect x="1" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      Your campaigns
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <input class="search-box" placeholder="🔍  Search by campaign name" />
+      <div class="dropdown-wrap">
+        <button class="btn-plus" onclick="toggleDropdown()">+ ▾</button>
+        <div class="dropdown-menu" id="dropdown">
+          <div class="dropdown-item">↗ Create proposal</div>
+          <div class="dropdown-item">+ Create campaign</div>
+          <div class="dropdown-item highlight" onclick="showPage('detail')">◈ Create content sourcing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active">Active</div>
+    <div class="tab">Admin draft</div>
+    <div class="tab">Brand draft</div>
+    <div class="tab">Closed</div>
+  </div>
+  <div class="campaign-grid">
+    <div class="campaign-card">
+      <div class="card-header"><span>by Philips</span><span>⏱ 21 days left</span></div>
+      <div class="card-img" style="background:linear-gradient(135deg,#1a2a00,#0e1a00);">📸</div>
+      <div class="card-body">
+        <div class="card-name">Philips OneBlade May</div>
+        <div class="badge-row"><span class="badge badge-active">● active</span><span class="badge badge-reels">@ instagram reels</span></div>
+        <div class="card-stat">Budget used <span>₹42,649 of ₹4,50,000</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:9%"></div></div>
+        <div class="card-metrics"><div class="metric"><strong>2,69,300</strong>Current views</div><div class="metric"><strong>2</strong>Current posts</div></div>
+        <button class="btn-view">View campaign →</button>
+      </div>
+    </div>
+    <div class="campaign-card">
+      <div class="card-header"><span>by NYKD</span><span>⏱ 55 days left</span></div>
+      <div class="card-img" style="background:linear-gradient(135deg,#1a1a2a,#0a0a1a);">🛍️</div>
+      <div class="card-body">
+        <div class="card-name">NYKD — May 2026</div>
+        <div class="badge-row"><span class="badge badge-active">● active</span><span class="badge badge-reels">@ instagram reels</span></div>
+        <div class="card-stat">Budget used <span>₹80,000 of ₹9,00,000</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:9%"></div></div>
+        <div class="card-metrics"><div class="metric"><strong>6,51,800</strong>Current views</div><div class="metric"><strong>1</strong>Current posts</div></div>
+        <button class="btn-view">View campaign →</button>
+      </div>
+    </div>
+    <div class="campaign-card" style="border-color:#0a2a3a;">
+      <div class="card-header"><span>by Netflix India</span><span>⏱ 11 days left</span></div>
+      <div class="card-img" style="background:linear-gradient(135deg,#001a2a,#000d1a);">🎬</div>
+      <div class="card-body">
+        <div class="card-name">Legend of Hanuman S4</div>
+        <div class="badge-row"><span class="badge badge-active">● active</span><span class="badge badge-cs">◈ content sourcing</span></div>
+        <div class="card-stat">Budget used <span>₹30,000 of ₹1,50,000</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:20%;background:#4ab8f0;"></div></div>
+        <div class="card-metrics"><div class="metric"><strong id="home-submissions">47</strong>Submissions</div><div class="metric"><strong id="home-selected">2</strong>Selected</div></div>
+        <button class="btn-view" onclick="showPage('detail')">View campaign →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CAMPAIGN DETAIL ══════════ -->
+<div class="page" id="page-detail">
+  <!-- Notification bar (shown after select) -->
+  <div class="notif-bar" id="notif-bar">
+    <span id="notif-text"></span>
+    <button class="notif-close" onclick="document.getElementById('notif-bar').classList.remove('show')">×</button>
+  </div>
+
+  <div class="detail-header">
+    <div class="breadcrumb" onclick="showPage('home')">← Campaigns</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="detail-title">
+          Legend of Hanuman S4
+          <span class="badge badge-active">● active</span>
+          <span class="badge badge-cs">◈ content sourcing</span>
+        </div>
+        <div style="font-size:12px;color:#555;margin-top:6px;">by Netflix India &nbsp;·&nbsp; ₹15,000 fixed pay per creator &nbsp;·&nbsp; 11 days left</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary">Share brief ↗</button>
+        <button class="btn-secondary">Edit campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status flow diagram -->
+  <div class="flow-diagram">
+    <div class="flow-title">Submission lifecycle</div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-circle done-blue">📩</div>
+        <div class="flow-label">Creator<br>submits draft</div>
+      </div>
+      <div class="flow-arrow green-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-circle active-step" id="flow-review">👁</div>
+        <div class="flow-label active-label" id="flow-review-label">Ops reviews<br><strong>38 pending</strong></div>
+      </div>
+      <div class="flow-arrow active-arrow"></div>
+      <div class="flow-step" style="position:relative;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+          <div style="display:flex;align-items:center;gap:0;">
+            <div class="flow-circle done-green" id="flow-selected">✓</div>
+          </div>
+          <div class="flow-circle done-red" id="flow-rejected">✕</div>
+        </div>
+        <div style="position:absolute;right:-70px;top:0;display:flex;flex-direction:column;gap:18px;">
+          <div class="flow-label" style="color:#b5f23d;margin-top:8px;">Selected →<br>payout queued</div>
+          <div class="flow-label" style="color:#e05050;margin-top:18px;">Rejected →<br>can revise</div>
+        </div>
+      </div>
+      <div style="width:80px;"></div>
+      <div class="flow-step">
+        <div class="flow-circle done-green">💰</div>
+        <div class="flow-label" style="color:#b5f23d;">₹15,000<br>to wallet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" style="margin-bottom:20px;">
+    <div class="tab active" onclick="switchDetailTab('overview',this)">Overview</div>
+    <div class="tab" onclick="switchDetailTab('submissions',this)">Submissions</div>
+  </div>
+
+  <!-- Overview -->
+  <div id="detail-overview">
+    <div class="overview-stats">
+      <div class="stat-card">
+        <div class="stat-label">Total submissions</div>
+        <div class="stat-val" id="stat-total">47</div>
+        <div class="stat-sub">since campaign started</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Selected</div>
+        <div class="stat-val green" id="stat-selected">2</div>
+        <div class="stat-sub" id="stat-selected-sub">₹30,000 paid out</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending review</div>
+        <div class="stat-val" id="stat-pending">38</div>
+        <div class="stat-sub">awaiting ops review</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Budget remaining</div>
+        <div class="stat-val" id="stat-budget">₹1.2L</div>
+        <div class="stat-sub" id="stat-budget-sub">of ₹1,50,000 total</div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:20px;color:#444;font-size:13px;">Switch to <strong style="color:#666;cursor:pointer;" onclick="document.querySelector('[onclick*=submissions]').click()">Submissions tab</strong> to review pending drafts</div>
+  </div>
+
+  <!-- Submissions -->
+  <div id="detail-submissions" class="hidden">
+    <div class="subtabs">
+      <div class="subtab active" onclick="switchSubtab('pending',this)">
+        Pending <span class="subtab-count count-pending" id="count-pending">38</span>
+      </div>
+      <div class="subtab" onclick="switchSubtab('selected',this)">
+        Selected <span class="subtab-count count-selected" id="count-selected">2</span>
+      </div>
+      <div class="subtab" onclick="switchSubtab('rejected',this)">
+        Rejected <span class="subtab-count count-rejected" id="count-rejected">7</span>
+      </div>
+    </div>
+
+    <!-- PENDING -->
+    <div id="subtab-pending">
+      <div class="submissions-grid" id="pending-grid">
+
+        <div class="submission-card" id="card-1" data-creator="@dankindian_memes" data-emoji="🎬" data-bg="#001a2a" data-caption="Hanuman taking on Lanka like it's a Monday morning 💀 #LegendOfHanuman #HanumanSeason4 @NetflixIndia">
+          <div class="submission-video" style="background:#001a2a;" onclick="openVideoModal('card-1')">
+            <div class="video-emoji">🎬</div>
+            <div class="play-overlay"><div class="play-btn">▶</div></div>
+            <div class="video-label">@ dankindian_memes · 2h ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@dankindian_memes</span>
+              <span class="submission-time">2 hours ago</span>
+            </div>
+            <div class="submission-caption">Hanuman taking on Lanka like it's a Monday morning 💀 #LegendOfHanuman #HanumanSeason4 @NetflixIndia</div>
+            <div class="submission-actions">
+              <button class="btn-profile">View profile</button>
+              <button class="btn-reject" onclick="openRejectModal('card-1','@dankindian_memes')">Reject</button>
+              <button class="btn-select" onclick="selectCard('card-1','@dankindian_memes')">✓ Select</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="submission-card" id="card-2" data-creator="@memeswithlove" data-emoji="🎭" data-bg="#1a0a00" data-caption="When Hanuman enters the scene vs when I enter office 😭 #LegendOfHanuman #Season4 @NetflixIndia">
+          <div class="submission-video" style="background:#1a0a00;" onclick="openVideoModal('card-2')">
+            <div class="video-emoji">🎭</div>
+            <div class="play-overlay"><div class="play-btn">▶</div></div>
+            <div class="video-label">@ memeswithlove · 5h ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@memeswithlove</span>
+              <span class="submission-time">5 hours ago</span>
+            </div>
+            <div class="submission-caption">When Hanuman enters the scene vs when I enter office 😭 #LegendOfHanuman #Season4 @NetflixIndia</div>
+            <div class="submission-actions">
+              <button class="btn-profile">View profile</button>
+              <button class="btn-reject" onclick="openRejectModal('card-2','@memeswithlove')">Reject</button>
+              <button class="btn-select" onclick="selectCard('card-2','@memeswithlove')">✓ Select</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="submission-card" id="card-3" data-creator="@laughter.lad" data-emoji="🎥" data-bg="#1a001a" data-caption="POV: you're the demon who has to fight Hanuman 💀 #HanumanSeason4 @NetflixIndia">
+          <div class="submission-video" style="background:#1a001a;" onclick="openVideoModal('card-3')">
+            <div class="video-emoji">🎥</div>
+            <div class="play-overlay"><div class="play-btn">▶</div></div>
+            <div class="video-label">@ laughter.lad · 8h ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@laughter.lad</span>
+              <span class="submission-time">8 hours ago</span>
+            </div>
+            <div class="submission-caption">POV: you're the demon who has to fight Hanuman 💀 #HanumanSeason4 @NetflixIndia</div>
+            <div class="submission-actions">
+              <button class="btn-profile">View profile</button>
+              <button class="btn-reject" onclick="openRejectModal('card-3','@laughter.lad')">Reject</button>
+              <button class="btn-select" onclick="selectCard('card-3','@laughter.lad')">✓ Select</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="submission-card" id="card-4" data-creator="@reels_by_raj" data-emoji="🌟" data-bg="#001a0a" data-caption="Me explaining to my parents why I watch animated shows 😂 Season 4 just dropped! #LegendOfHanuman @NetflixIndia">
+          <div class="submission-video" style="background:#001a0a;" onclick="openVideoModal('card-4')">
+            <div class="video-emoji">🌟</div>
+            <div class="play-overlay"><div class="play-btn">▶</div></div>
+            <div class="video-label">@ reels_by_raj · 12h ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@reels_by_raj</span>
+              <span class="submission-time">12 hours ago</span>
+            </div>
+            <div class="submission-caption">Me explaining to my parents why I watch animated shows 😂 Season 4 just dropped! #LegendOfHanuman @NetflixIndia</div>
+            <div class="submission-actions">
+              <button class="btn-profile">View profile</button>
+              <button class="btn-reject" onclick="openRejectModal('card-4','@reels_by_raj')">Reject</button>
+              <button class="btn-select" onclick="selectCard('card-4','@reels_by_raj')">✓ Select</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="empty-state hidden" id="pending-empty">
+        <div class="empty-state-icon">🎉</div>
+        <div class="empty-state-title">All caught up!</div>
+        <div class="empty-state-sub">No pending submissions. Check back later or view Selected tab.</div>
+      </div>
+    </div>
+
+    <!-- SELECTED -->
+    <div id="subtab-selected" class="hidden">
+      <div class="bulk-bar">
+        <button class="btn-bulk">⬇ Download all as ZIP</button>
+      </div>
+      <div class="submissions-grid" id="selected-grid">
+        <!-- pre-existing selected cards -->
+        <div class="selected-card">
+          <div class="selected-ribbon">✓ Selected</div>
+          <div class="submission-video" style="background:#001510;cursor:default;">
+            <div class="video-emoji">🎙</div>
+            <div class="video-label">@ indian.standup · selected 2 days ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@indian.standup</span>
+              <span class="submission-time" style="color:#b5f23d;">₹15,000 queued</span>
+            </div>
+            <div class="submission-caption">Hanuman walks in and every demon starts reconsidering their life choices 😂 #LegendOfHanuman #Season4 @NetflixIndia</div>
+            <button class="btn-download">⬇ Download full-quality video</button>
+          </div>
+        </div>
+        <div class="selected-card">
+          <div class="selected-ribbon">✓ Selected</div>
+          <div class="submission-video" style="background:#001a05;cursor:default;">
+            <div class="video-emoji">🎭</div>
+            <div class="video-label">@ thefunnymemer · selected 3 days ago</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@thefunnymemer</span>
+              <span class="submission-time" style="color:#b5f23d;">₹15,000 queued</span>
+            </div>
+            <div class="submission-caption">Me every time Hanuman appears on screen 🙌 Season 4 hits different #HanumanSeason4 @NetflixIndia</div>
+            <button class="btn-download">⬇ Download full-quality video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REJECTED -->
+    <div id="subtab-rejected" class="hidden">
+      <div class="submissions-grid" id="rejected-grid">
+        <div class="submission-card" style="opacity:0.65;border-color:#2a1a1a;">
+          <div class="submission-video" style="background:#120808;cursor:default;">
+            <div class="video-emoji">📹</div>
+            <div class="video-label">@ meme.factory.in</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@meme.factory.in</span>
+              <span class="submission-time" style="color:#e05050;">Rejected 1 day ago</span>
+            </div>
+            <div class="rejection-note-box">
+              <div class="rejection-note-label">Rejection note sent to creator</div>
+              <div class="rejection-note-text">Doesn't match the brief tone — needs to be meme format, not talking-head style. Check the sample videos.</div>
+            </div>
+            <div class="resubmit-hint">↻ Creator can revise and resubmit</div>
+          </div>
+        </div>
+        <div class="submission-card" style="opacity:0.65;border-color:#2a1a1a;">
+          <div class="submission-video" style="background:#0a0a18;cursor:default;">
+            <div class="video-emoji">🎞</div>
+            <div class="video-label">@ viral.vibes.ig</div>
+          </div>
+          <div class="submission-body">
+            <div class="submission-meta">
+              <span class="creator-handle">@viral.vibes.ig</span>
+              <span class="submission-time" style="color:#e05050;">Rejected 2 days ago</span>
+            </div>
+            <div class="rejection-note-box">
+              <div class="rejection-note-label">Rejection note sent to creator</div>
+              <div class="rejection-note-text">Missing mandatory hashtags #LegendOfHanuman and #Season4. Please add both to your caption and resubmit.</div>
+            </div>
+            <div class="resubmit-hint">↻ Creator can revise and resubmit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<!-- Video preview modal -->
+<div class="modal-overlay video-modal-overlay" id="video-modal">
+  <div class="video-modal">
+    <div class="video-modal-top">
+      <div class="video-modal-video" id="vmodal-video" style="background:#001a2a;">🎬</div>
+      <button class="video-modal-close" onclick="closeVideoModal()">×</button>
+    </div>
+    <div class="video-modal-body">
+      <div class="video-modal-creator" id="vmodal-creator">@creator</div>
+      <div class="video-modal-caption" id="vmodal-caption">Caption here</div>
+      <div class="video-modal-actions">
+        <button class="btn-profile" onclick="closeVideoModal()">Close</button>
+        <button class="btn-reject" style="flex:1;" onclick="closeVideoModalAndReject()">Reject</button>
+        <button class="btn-select" style="flex:1;" onclick="closeVideoModalAndSelect()">✓ Select</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject modal -->
+<div class="modal-overlay" id="reject-modal">
+  <div class="modal">
+    <div class="modal-title">Reject submission</div>
+    <div class="modal-creator" id="reject-creator-name">@creator</div>
+    <div class="modal-section-label">Revision note (optional)</div>
+    <textarea id="reject-note" placeholder="e.g. Please match the meme format shown in sample videos. Both mandatory hashtags must be in the caption."></textarea>
+    <div class="modal-hint">
+      <span class="icon">💡</span>
+      <span>If you add a note, the creator will be notified via app + SMS and can <strong>revise and resubmit</strong>. Leave blank to reject without allowing a resubmission.</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn-send-reject" onclick="confirmReject()">Send rejection →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──
+  let pendingCount = 38;
+  let selectedCount = 2;
+  let rejectedCount = 7;
+  let totalSelected = 2; // for budget
+  let currentCardId = null;
+  let currentCreator = null;
+
+  // ── Navigation ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    closeDropdown();
+    document.querySelector('.main').scrollTo(0, 0);
+  }
+
+  function toggleDropdown() { document.getElementById('dropdown').classList.toggle('open'); }
+  function closeDropdown() { document.getElementById('dropdown').classList.remove('open'); }
+  document.addEventListener('click', e => { if (!e.target.closest('.dropdown-wrap')) closeDropdown(); });
+
+  function switchDetailTab(tab, el) {
+    document.querySelectorAll('#page-detail .tabs .tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('detail-overview').classList.toggle('hidden', tab !== 'overview');
+    document.getElementById('detail-submissions').classList.toggle('hidden', tab !== 'submissions');
+  }
+
+  function switchSubtab(name, el) {
+    document.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['pending','selected','rejected'].forEach(t => {
+      document.getElementById('subtab-' + t).classList.toggle('hidden', t !== name);
+    });
+  }
+
+  // ── SELECT flow ──
+  function selectCard(cardId, creator) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+
+    // Animate card out
+    card.classList.add('fly-out');
+
+    setTimeout(() => {
+      card.remove();
+      pendingCount--;
+      selectedCount++;
+      totalSelected++;
+
+      // Update counts
+      updateCounts();
+
+      // Add to selected grid
+      addToSelectedGrid(cardId, creator);
+
+      // Update stats
+      updateStats();
+
+      // Show notification bar
+      showNotifBar(`✓ @${creator.replace('@','')} selected — ₹15,000 payout queued for their wallet`);
+
+      // Check if pending empty
+      checkPendingEmpty();
+    }, 380);
+  }
+
+  function addToSelectedGrid(cardId, creator) {
+    const originalCard = document.getElementById(cardId);
+    // We use data from global cards map
+    const cardData = {
+      'card-1': { emoji: '🎬', bg: '#001a2a', caption: 'Hanuman taking on Lanka like it\'s a Monday morning 💀 #LegendOfHanuman #HanumanSeason4 @NetflixIndia' },
+      'card-2': { emoji: '🎭', bg: '#1a0a00', caption: 'When Hanuman enters the scene vs when I enter office 😭 #LegendOfHanuman #Season4 @NetflixIndia' },
+      'card-3': { emoji: '🎥', bg: '#1a001a', caption: 'POV: you\'re the demon who has to fight Hanuman 💀 #HanumanSeason4 @NetflixIndia' },
+      'card-4': { emoji: '🌟', bg: '#001a0a', caption: 'Me explaining to my parents why I watch animated shows 😂 Season 4 just dropped! #LegendOfHanuman @NetflixIndia' },
+    };
+    const d = cardData[cardId] || { emoji: '🎬', bg: '#001a2a', caption: '' };
+
+    const newCard = document.createElement('div');
+    newCard.className = 'selected-card';
+    newCard.style.opacity = '0';
+    newCard.style.transform = 'scale(0.95)';
+    newCard.style.transition = 'all 0.35s cubic-bezier(0.4,0,0.2,1)';
+    newCard.innerHTML = `
+      <div class="selected-ribbon">✓ Selected</div>
+      <div class="submission-video" style="background:${d.bg};cursor:default;">
+        <div class="video-emoji">${d.emoji}</div>
+        <div class="video-label">${creator} · just now</div>
+      </div>
+      <div class="submission-body">
+        <div class="submission-meta">
+          <span class="creator-handle">${creator}</span>
+          <span class="submission-time" style="color:#b5f23d;">₹15,000 queued</span>
+        </div>
+        <div class="submission-caption">${d.caption}</div>
+        <button class="btn-download">⬇ Download full-quality video</button>
+      </div>
+    `;
+    document.getElementById('selected-grid').appendChild(newCard);
+    requestAnimationFrame(() => {
+      newCard.style.opacity = '1';
+      newCard.style.transform = 'scale(1)';
+    });
+  }
+
+  // ── REJECT flow ──
+  function openRejectModal(cardId, creator) {
+    currentCardId = cardId;
+    currentCreator = creator;
+    document.getElementById('reject-creator-name').textContent = creator;
+    document.getElementById('reject-note').value = '';
+    document.getElementById('reject-modal').classList.add('open');
+  }
+
+  function closeRejectModal() {
+    document.getElementById('reject-modal').classList.remove('open');
+  }
+
+  function confirmReject() {
+    const note = document.getElementById('reject-note').value.trim();
+    closeRejectModal();
+
+    const card = document.getElementById(currentCardId);
+    if (!card) return;
+
+    card.classList.add('fly-out');
+    setTimeout(() => {
+      card.remove();
+      pendingCount--;
+      rejectedCount++;
+      updateCounts();
+      updateStats();
+
+      // Add to rejected grid
+      addToRejectedGrid(currentCardId, currentCreator, note);
+      checkPendingEmpty();
+
+      if (note) {
+        showToast(`Rejected with revision note — ${currentCreator} notified via app + SMS`, 'error');
+      } else {
+        showToast(`${currentCreator} rejected — no resubmission allowed`, 'error');
+      }
+    }, 380);
+  }
+
+  function addToRejectedGrid(cardId, creator, note) {
+    const cardData = {
+      'card-1': { emoji: '🎬', bg: '#120808' },
+      'card-2': { emoji: '🎭', bg: '#1a0800' },
+      'card-3': { emoji: '🎥', bg: '#12081a' },
+      'card-4': { emoji: '🌟', bg: '#08120a' },
+    };
+    const d = cardData[cardId] || { emoji: '🎬', bg: '#120808' };
+    const noteHtml = note
+      ? `<div class="rejection-note-box"><div class="rejection-note-label">Rejection note sent to creator</div><div class="rejection-note-text">${note}</div></div><div class="resubmit-hint">↻ Creator can revise and resubmit</div>`
+      : `<div class="rejection-note-box" style="border-color:#2a2a2a;background:#111;"><div class="rejection-note-label" style="color:#555;">No note added</div><div class="rejection-note-text" style="color:#444;">Final rejection — creator cannot resubmit</div></div>`;
+
+    const newCard = document.createElement('div');
+    newCard.className = 'submission-card';
+    newCard.style.opacity = '0';
+    newCard.style.borderColor = '#2a1a1a';
+    newCard.style.transition = 'opacity 0.35s';
+    newCard.innerHTML = `
+      <div class="submission-video" style="background:${d.bg};cursor:default;opacity:0.6;">
+        <div class="video-emoji">${d.emoji}</div>
+        <div class="video-label">${creator}</div>
+      </div>
+      <div class="submission-body" style="opacity:0.65;">
+        <div class="submission-meta">
+          <span class="creator-handle">${creator}</span>
+          <span class="submission-time" style="color:#e05050;">Rejected just now</span>
+        </div>
+        ${noteHtml}
+      </div>
+    `;
+    document.getElementById('rejected-grid').appendChild(newCard);
+    requestAnimationFrame(() => newCard.style.opacity = '1');
+  }
+
+  // ── Video modal ──
+  function openVideoModal(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const creator = card.dataset.creator;
+    const emoji = card.dataset.emoji;
+    const bg = card.dataset.bg;
+    const caption = card.dataset.caption;
+    document.getElementById('vmodal-video').style.background = bg;
+    document.getElementById('vmodal-video').textContent = emoji;
+    document.getElementById('vmodal-creator').textContent = creator;
+    document.getElementById('vmodal-caption').textContent = caption;
+    currentCardId = cardId;
+    currentCreator = creator;
+    document.getElementById('video-modal').classList.add('open');
+  }
+
+  function closeVideoModal() { document.getElementById('video-modal').classList.remove('open'); }
+  function closeVideoModalAndReject() { closeVideoModal(); setTimeout(() => openRejectModal(currentCardId, currentCreator), 150); }
+  function closeVideoModalAndSelect() { closeVideoModal(); setTimeout(() => selectCard(currentCardId, currentCreator), 150); }
+
+  // ── Update counts & stats ──
+  function updateCounts() {
+    document.getElementById('count-pending').textContent = pendingCount;
+    document.getElementById('count-selected').textContent = selectedCount;
+    document.getElementById('count-rejected').textContent = rejectedCount;
+
+    // update flow diagram pending label
+    document.getElementById('flow-review-label').innerHTML = `Ops reviews<br><strong>${pendingCount} pending</strong>`;
+  }
+
+  function updateStats() {
+    document.getElementById('stat-pending').textContent = pendingCount;
+
+    // Selected
+    const selEl = document.getElementById('stat-selected');
+    selEl.textContent = selectedCount;
+    selEl.classList.add('stat-pulse');
+    setTimeout(() => selEl.classList.remove('stat-pulse'), 700);
+    document.getElementById('stat-selected-sub').textContent = `₹${(totalSelected * 15000).toLocaleString('en-IN')} paid out`;
+
+    // Budget
+    const remaining = 150000 - totalSelected * 15000;
+    document.getElementById('stat-budget').textContent = remaining >= 100000
+      ? `₹${(remaining/100000).toFixed(1)}L`
+      : `₹${(remaining/1000).toFixed(0)}K`;
+    document.getElementById('stat-budget-sub').textContent = `of ₹1,50,000 total`;
+
+    // Home card
+    document.getElementById('home-selected').textContent = selectedCount;
+    document.getElementById('home-submissions').textContent = 47 - (pendingCount - 38 + rejectedCount - 7);
+  }
+
+  function checkPendingEmpty() {
+    const grid = document.getElementById('pending-grid');
+    const remaining = grid.querySelectorAll('.submission-card:not(.fly-out)').length;
+    if (remaining === 0) {
+      document.getElementById('pending-empty').classList.remove('hidden');
+    }
+  }
+
+  // ── Notification bar ──
+  function showNotifBar(msg) {
+    const bar = document.getElementById('notif-bar');
+    document.getElementById('notif-text').textContent = msg;
+    bar.classList.add('show');
+    setTimeout(() => bar.classList.remove('show'), 5000);
+  }
+
+  // ── Toast ──
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type}`;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3500);
+  }
+</script>
+</body>
+</html>
