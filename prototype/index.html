@@ -246,8 +246,7 @@
         <button class="btn-plus" onclick="toggleDropdown()">+ ▾</button>
         <div class="dropdown-menu" id="dropdown">
           <div class="dropdown-item">↗ Create proposal</div>
-          <div class="dropdown-item">+ Create campaign</div>
-          <div class="dropdown-item highlight" onclick="showPage('detail')">◈ Create content sourcing</div>
+          <div class="dropdown-item" onclick="showPage('create');closeDropdown()">+ Create campaign</div>
         </div>
       </div>
     </div>
@@ -294,6 +293,203 @@
         <div class="card-metrics"><div class="metric"><strong id="home-submissions">47</strong>Submissions</div><div class="metric"><strong id="home-selected">2</strong>Selected</div></div>
         <button class="btn-view" onclick="showPage('detail')">View campaign →</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CREATE CAMPAIGN ══════════ -->
+<div class="page" id="page-create">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="color:#555;cursor:pointer;font-size:13px;" onclick="showPage('home')">← Campaigns</span>
+      <span style="color:#2a2a2a;">/</span>
+      <div class="page-title" style="font-size:18px;">Create Campaign</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-secondary">Save changes</button>
+      <button class="btn-primary" onclick="showPage('detail')">Make campaign live</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start;">
+
+    <!-- Left: phone preview -->
+    <div style="position:sticky;top:0;">
+      <div style="background:#161616;border:1px solid #2a2a2a;border-radius:14px;padding:18px;">
+        <div style="font-size:10px;color:#444;text-align:center;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Live preview</div>
+        <!-- NORMAL preview -->
+        <div id="preview-normal">
+          <div style="width:100%;height:70px;background:linear-gradient(135deg,#1a2a00,#0a1400);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#b5f23d;margin-bottom:10px;">Campaign cover image</div>
+          <div style="font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;" id="pn-name">Campaign name</div>
+          <div style="display:inline-block;background:#1e1e1e;color:#888;font-size:10px;padding:2px 8px;border-radius:10px;margin-bottom:10px;">@ instagram reels</div>
+          <div style="background:#1a1a1a;border-radius:8px;padding:10px;margin-bottom:8px;">
+            <div style="font-size:9px;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Your max payout</div>
+            <div style="font-size:22px;font-weight:700;color:#b5f23d;" id="pn-payout">₹0</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <div style="flex:1;background:#0e0e0e;border:1px solid #2a2a2a;border-radius:6px;padding:7px;text-align:center;font-size:11px;color:#fff;">About this collab</div>
+            <div style="flex:1;background:transparent;border:1px solid #2a2a2a;border-radius:6px;padding:7px;text-align:center;font-size:11px;color:#555;">Leaderboard</div>
+          </div>
+          <div style="font-size:10px;color:#444;display:flex;align-items:center;gap:4px;"><span>⏱</span> Views will get updated every 4 hours</div>
+        </div>
+        <!-- CONTENT SOURCING preview -->
+        <div id="preview-cs" class="hidden">
+          <div style="width:100%;height:70px;background:linear-gradient(135deg,#001a2a,#000d18);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4ab8f0;margin-bottom:10px;">Campaign cover image</div>
+          <div style="font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;" id="pc-name">Campaign name</div>
+          <div style="display:inline-block;background:#001a2a;color:#4ab8f0;font-size:10px;padding:2px 8px;border-radius:10px;margin-bottom:10px;">◈ Content Sourcing</div>
+          <div style="background:#0e0e0e;border:1px solid #1a2a1a;border-radius:8px;padding:10px;margin-bottom:8px;font-size:11px;color:#555;">Unlike regular campaigns, you create content for the brand — they post it on their social media.</div>
+          <div style="background:#1a1a1a;border-radius:8px;padding:10px;margin-bottom:10px;">
+            <div style="font-size:9px;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Fixed Pay</div>
+            <div style="font-size:22px;font-weight:700;color:#b5f23d;" id="pc-pay">₹ —</div>
+          </div>
+          <div style="font-size:10px;color:#555;font-weight:600;margin-bottom:6px;">How it works</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#666;"><span style="width:16px;height:16px;background:#b5f23d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#000;flex-shrink:0;">1</span>Create and submit your draft as per the brief</div>
+            <div style="display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#666;"><span style="width:16px;height:16px;background:#b5f23d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#000;flex-shrink:0;">2</span>The brand reviews your draft</div>
+            <div style="display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#666;"><span style="width:16px;height:16px;background:#b5f23d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#000;flex-shrink:0;">3</span>Get paid a fixed amount — no views needed!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: form -->
+    <div style="display:flex;flex-direction:column;gap:0;">
+
+      <!-- ★ CONTENT SOURCING TOGGLE -->
+      <div style="background:#161616;border:1px solid #2a2a2a;border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#fff;margin-bottom:2px;" id="toggle-title">Normal campaign</div>
+          <div style="font-size:12px;color:#555;" id="toggle-desc">Creators post on their own feed and earn by views</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:11px;color:#555;" id="toggle-label"></span>
+          <div id="cs-toggle" onclick="toggleCS()" style="width:44px;height:24px;background:#2a2a2a;border-radius:12px;cursor:pointer;position:relative;transition:background 0.2s;">
+            <div id="cs-thumb" style="width:18px;height:18px;background:#888;border-radius:50%;position:absolute;top:3px;left:3px;transition:all 0.2s;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Basic details -->
+      <div style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Basic Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Campaign Name <span style="color:#e05050;">*</span></label>
+            <input style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="Enter your campaign name"
+              oninput="document.getElementById('pn-name').textContent=this.value||'Campaign name';document.getElementById('pc-name').textContent=this.value||'Campaign name'" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Campaign Image <span style="color:#e05050;">*</span></label>
+            <div style="background:#161616;border:1.5px dashed #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#444;cursor:pointer;text-align:center;">↑ Select image</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Select Platform <span style="color:#e05050;">*</span></label>
+            <select style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;"><option>Instagram</option></select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Post Type <span style="color:#e05050;">*</span></label>
+            <select style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;"><option>Reel</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Creator targeting -->
+      <div style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Creator Targeting</div>
+        <div style="display:flex;gap:16px;margin-bottom:14px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#aaa;cursor:pointer;"><input type="radio" name="filter" style="accent-color:#b5f23d;"> Use favorite group</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#aaa;cursor:pointer;"><input type="radio" name="filter" checked style="accent-color:#b5f23d;"> Use filters</label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Min followers</label><input style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="e.g. 10,000" type="number"/></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Max followers</label><input style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="e.g. 5,00,000" type="number"/></div>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Dates</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Start Date <span style="color:#e05050;">*</span></label><input type="date" style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;color-scheme:dark;"/></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">End Date <span style="color:#e05050;">*</span></label><input type="date" style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;color-scheme:dark;"/></div>
+        </div>
+      </div>
+
+      <!-- ── PAYOUT SECTION — swaps on toggle ── -->
+      <!-- Normal: milestone -->
+      <div id="payout-milestone" style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Payout</div>
+        <div style="background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:13px;color:#ccc;font-weight:500;">Milestone</span>
+            <div style="width:36px;height:20px;background:#b5f23d;border-radius:10px;position:relative;cursor:pointer;"><div style="width:14px;height:14px;background:#000;border-radius:50%;position:absolute;top:3px;right:3px;"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:center;margin-bottom:8px;">
+            <input style="background:#0e0e0e;border:1px solid #2a2a2a;border-radius:7px;padding:8px 10px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="View count (e.g. 6000)"
+              oninput="updateMaxPayout()" id="m1-count"/>
+            <input style="background:#0e0e0e;border:1px solid #2a2a2a;border-radius:7px;padding:8px 10px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="Payout ₹ (e.g. 500)"
+              oninput="updateMaxPayout()" id="m1-pay"/>
+            <span style="color:#555;cursor:pointer;text-align:center;">🗑</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:center;margin-bottom:12px;">
+            <input style="background:#0e0e0e;border:1px solid #2a2a2a;border-radius:7px;padding:8px 10px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="e.g. 25000"/>
+            <input style="background:#0e0e0e;border:1px solid #2a2a2a;border-radius:7px;padding:8px 10px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="e.g. 1000"/>
+            <span style="color:#555;cursor:pointer;text-align:center;">🗑</span>
+          </div>
+          <button style="width:100%;background:transparent;border:1px dashed #2a2a2a;border-radius:7px;color:#666;padding:8px;font-size:12px;cursor:pointer;">+ Add another milestone</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Choose budget <span style="color:#e05050;">*</span></label><input type="number" style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="₹ Total budget"/></div>
+        </div>
+      </div>
+
+      <!-- Content sourcing: fixed pay -->
+      <div id="payout-fixed" class="hidden" style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Payout</div>
+        <div style="background:#0a1a00;border:1px solid #b5f23d22;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;color:#b5f23d;">Fixed pay per creator <span style="color:#e05050;">*</span></label>
+              <input type="number" style="background:#0e0e0e;border:1px solid #b5f23d33;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="₹ e.g. 15,000"
+                oninput="document.getElementById('pc-pay').textContent=this.value?'₹'+Number(this.value).toLocaleString('en-IN'):'₹ —';updateBudgetHint();" id="fixed-pay-input"/>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;color:#b5f23d;">Total budget <span style="color:#e05050;">*</span></label>
+              <input type="number" style="background:#0e0e0e;border:1px solid #b5f23d33;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;" placeholder="₹ e.g. 1,50,000"
+                oninput="updateBudgetHint()" id="budget-input"/>
+            </div>
+          </div>
+          <div id="budget-hint" style="font-size:11px;color:#666;margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Brief & assets (same for both) -->
+      <div style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #1e1e1e;">Brief & Assets</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Campaign brief video</label>
+            <div style="border:1.5px dashed #2a2a2a;border-radius:8px;padding:18px;text-align:center;cursor:pointer;color:#444;font-size:12px;">↑ upload brief video<br><span style="font-size:11px;color:#333;">max size 100MB</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:12px;color:#888;">Sample videos</label>
+            <div style="border:1.5px dashed #2a2a2a;border-radius:8px;padding:18px;text-align:center;cursor:pointer;color:#444;font-size:12px;">↑ upload sample video<br><span style="font-size:11px;color:#333;">max size 100MB</span></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Mandatory hashtags</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:70px;font-family:inherit;" placeholder="Enter necessary hashtags"></textarea></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Mandatory mentions</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:70px;font-family:inherit;" placeholder="Enter necessary mentions"></textarea></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;"><label style="font-size:12px;color:#888;">About the campaign</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:80px;font-family:inherit;" placeholder="Enter about the campaign"></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Do's</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:70px;font-family:inherit;" placeholder="Enter do's"></textarea></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">Don'ts</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:70px;font-family:inherit;" placeholder="Enter don'ts"></textarea></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><label style="font-size:12px;color:#888;">About the brand</label><textarea style="background:#161616;border:1px solid #2a2a2a;border-radius:8px;padding:9px 12px;font-size:13px;color:#e0e0e0;outline:none;resize:none;height:70px;font-family:inherit;" placeholder="Enter about the brand"></textarea></div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -623,6 +819,54 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  // ── Content Sourcing Toggle ──
+  let csMode = false;
+  function toggleCS() {
+    csMode = !csMode;
+    const toggle = document.getElementById('cs-toggle');
+    const thumb = document.getElementById('cs-thumb');
+    const label = document.getElementById('toggle-label');
+    const desc = document.getElementById('toggle-desc');
+    if (csMode) {
+      toggle.style.background = '#b5f23d';
+      thumb.style.background = '#000';
+      thumb.style.left = '23px';
+      label.textContent = '';
+      document.getElementById('toggle-title').textContent = 'Content sourcing campaign';
+      document.getElementById('toggle-title').style.color = '#b5f23d';
+      desc.textContent = 'Brand receives the content — creators get a fixed pay on selection, no views needed';
+      document.getElementById('payout-milestone').classList.add('hidden');
+      document.getElementById('payout-fixed').classList.remove('hidden');
+      document.getElementById('preview-normal').classList.add('hidden');
+      document.getElementById('preview-cs').classList.remove('hidden');
+    } else {
+      toggle.style.background = '#2a2a2a';
+      thumb.style.background = '#888';
+      thumb.style.left = '3px';
+      label.textContent = '';
+      document.getElementById('toggle-title').textContent = 'Normal campaign';
+      document.getElementById('toggle-title').style.color = '#fff';
+      desc.textContent = 'Creators post on their own feed and earn by views';
+      document.getElementById('payout-milestone').classList.remove('hidden');
+      document.getElementById('payout-fixed').classList.add('hidden');
+      document.getElementById('preview-normal').classList.remove('hidden');
+      document.getElementById('preview-cs').classList.add('hidden');
+    }
+  }
+  function updateMaxPayout() {
+    const pay = document.getElementById('m1-pay')?.value;
+    document.getElementById('pn-payout').textContent = pay ? '₹' + Number(pay).toLocaleString('en-IN') : '₹0';
+  }
+  function updateBudgetHint() {
+    const pay = document.getElementById('fixed-pay-input')?.value;
+    const budget = document.getElementById('budget-input')?.value;
+    const hint = document.getElementById('budget-hint');
+    if (pay && budget && pay > 0) {
+      const max = Math.floor(budget / pay);
+      hint.innerHTML = `Max <strong style="color:#b5f23d;">${max} creators</strong> can be selected`;
+    } else { hint.innerHTML = ''; }
+  }
+
   // ── State ──
   let pendingCount = 38;
   let selectedCount = 2;
